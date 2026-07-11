@@ -1,0 +1,8 @@
+build/
+*.exe
+*.obj
+*.pdb
+config.json
+.vs/
+CMakeSettings.json
+out/
