@@ -13,7 +13,7 @@
 
 static const wchar_t* TRUSTED_CLIENT_TOKEN = L"6A5AA1D4EAFF4E9FB37E23D68491D6F4";
 static const char* TRUSTED_CLIENT_TOKEN_A = "6A5AA1D4EAFF4E9FB37E23D68491D6F4";
-static const wchar_t* WSS_HOST = L"speech.platform.bing.com";
+static const wchar_t* WSS_HOST = L"api.msedgeservices.com";
 
 static const long long WIN_EPOCH = 11644473600LL;
 
@@ -155,7 +155,7 @@ std::vector<uint8_t> EdgeTTSSynthesize(
     std::wstring secMsGecW = Utf8ToWide(secMsGec);
     
     wchar_t path[1024];
-    swprintf_s(path, L"/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=%s&ConnectionId=%s&Sec-MS-GEC=%s&Sec-MS-GEC-Version=1-143.0.3650.75",
+    swprintf_s(path, L"/tts/cognitiveservices/websocket/v1?Ocp-Apim-Subscription-Key=%s&ConnectionId=%s&Sec-MS-GEC=%s&Sec-MS-GEC-Version=1-143.0.3650.75",
                TRUSTED_CLIENT_TOKEN, connId.c_str(), secMsGecW.c_str());
 
     // Open WinHTTP session

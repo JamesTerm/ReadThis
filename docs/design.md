@@ -7,7 +7,7 @@ A minimal Win32 desktop application that converts pasted text to speech using Mi
 
 ```
 +---------------------+      WebSocket/HTTPS      +---------------------------+
-|   Win32 GUI App     | -----------------------> | speech.platform.bing.com  |
+|   Win32 GUI App     | -----------------------> | api.msedgeservices.com   |
 |                     |                           | (Edge TTS service)        |
 | - Text area (edit)  | <----------------------- |                           |
 | - Play button       |     audio/mp3 chunks      +---------------------------+
@@ -27,8 +27,8 @@ A minimal Win32 desktop application that converts pasted text to speech using Mi
 
 ### 2. TTS Engine - Edge TTS
 - **How it works**: Microsoft Edge's "Read Aloud" feature uses a WebSocket-based TTS service that is free and requires no API key. We replicate the same protocol.
-- **Endpoint**: `wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1`
-- **Query params**: `?TrustedClientToken=<token>&ConnectionId=<uuid>`
+- **Endpoint**: `wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1`
+- **Query params**: `?Ocp-Apim-Subscription-Key=<token>&ConnectionId=<uuid>&Sec-MS-GEC=<token>&Sec-MS-GEC-Version=1-143.0.3650.75`
 - **Protocol**:
   1. Open WebSocket connection with Edge-like headers
   2. Send SSML configuration message (voice, pitch, rate)
@@ -52,7 +52,8 @@ A minimal Win32 desktop application that converts pasted text to speech using Mi
 - **Config file**: `config.json` in app directory
   ```json
   {
-    "voice": "en-US-AriaNeural",
+    "voice_english": "en-US-AriaNeural",
+    "voice_korean": "ko-KR-SunHiNeural",
     "rate": "+0%",
     "pitch": "+0Hz"
   }
@@ -66,7 +67,7 @@ A minimal Win32 desktop application that converts pasted text to speech using Mi
 
 ## Text Length Handling
 - Edge TTS handles long text well but we chunk at ~3000 chars at sentence boundaries for reliability
-- Queue chunks for sequential playback
+- Synthesize chunks sequentially, concatenate their MP3 data, then play the combined audio
 
 ## Portability
 - Single executable + optional config file
@@ -78,7 +79,7 @@ A minimal Win32 desktop application that converts pasted text to speech using Mi
 - Dependencies: Windows SDK only (WinHTTP for WebSocket, MCI for audio, Win32 for GUI)
 - No external libraries required
 
-## File Structure (Planned)
+## Current File Structure
 ```
 ReadThis/
   src/
@@ -93,13 +94,16 @@ ReadThis/
     design.md          - This file
     roadmap.md         - Feature roadmap
     history.md         - Project history
+    journal/           - Dated technical findings
   Agent_Session_Notes.md
+  AGENTS.md            - Repository-specific working guidance
   .gitignore
 ```
 
 ## Technical Notes
 - WinHTTP supports WebSockets natively since Windows 8
 - The trusted client token is publicly known and stable (used by edge-tts Python lib and others)
+- The current endpoint migration changes the host, WebSocket path, and client-token query parameter. ReadThis retains the existing Sec-MS-GEC v1 generation and message protocol; this was verified with the current service but remains an undocumented interface.
 - SSML format required for voice/rate/pitch control
 - Audio comes as binary WebSocket frames with a header prefix to strip
 
